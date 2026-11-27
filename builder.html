@@ -12,7 +12,7 @@
       gap: 24px;
       align-items: start;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .builder-layout {
         grid-template-columns: 1fr;
       }
@@ -23,26 +23,56 @@
       border-radius: var(--radius);
       padding: 22px;
       margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
     }
-    .panel h2 {
-      font-size: 1.15rem;
-      color: var(--primary);
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+    }
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #ecfeff;
+      border-color: var(--accent);
+      color: var(--accent-hover);
     }
     .toolbar-actions {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       padding: 9px 14px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
@@ -79,7 +109,7 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       margin-bottom: 12px;
     }
     .field label {
@@ -93,14 +123,23 @@
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 0.92rem;
       color: var(--text);
       background: #fff;
     }
     .field textarea {
-      min-height: 78px;
+      min-height: 76px;
       resize: vertical;
+    }
+    .include-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
     }
     .photo-box {
       display: none;
@@ -108,7 +147,7 @@
       gap: 14px;
       padding: 12px;
       border: 1px dashed var(--accent);
-      border-radius: 10px;
+      border-radius: 12px;
       background: #f0f9ff;
       margin-bottom: 14px;
     }
@@ -123,17 +162,39 @@
       border: 1px solid var(--border);
       background: #fff;
     }
+    .guided-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .guided-step-badge {
+      display: inline-block;
+      background: #ecfeff;
+      color: var(--accent-hover);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .guided-question {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
     .cv-sheet {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      padding: 30px;
+      box-shadow: var(--shadow-md);
     }
     .cv-sheet.compact {
-      padding: 18px;
+      padding: 20px;
       font-size: 0.88rem;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .cv-header {
       display: flex;
@@ -145,9 +206,9 @@
       margin-bottom: 14px;
     }
     .cv-avatar {
-      width: 72px;
-      height: 72px;
-      border-radius: 10px;
+      width: 74px;
+      height: 74px;
+      border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--border);
       display: none;
@@ -166,16 +227,10 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 3px;
     }
-    .status-note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
     @media print {
       .navbar,
       .editor-col,
-      .toolbar-actions,
-      .no-print {
+      .toolbar-actions {
         display: none !important;
       }
       body {
@@ -219,7 +274,15 @@
     <div class="builder-layout">
       <section class="editor-col">
         <div class="panel">
-          <h2>الإعدادات والنموذج</h2>
+          <div class="panel-header">
+            <h2>طريقة البناء والنموذج</h2>
+          </div>
+
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="modeManualBtn">صمّم بنفسك</button>
+            <button type="button" class="mode-btn" id="modeGuidedBtn">صمّم مع المساعد (أسئلة متتابعة)</button>
+          </div>
+
           <div class="grid-2">
             <div class="field">
               <label for="langSelect">لغة السيرة الذاتية</label>
@@ -252,7 +315,7 @@
             <img id="photoPreview" class="photo-preview" alt="الصورة الشخصية" />
             <div style="flex: 1;">
               <div class="field" style="margin-bottom: 6px;">
-                <label for="photoInput">الصورة الشخصية (تظهر فقط في النماذج الداعمة للصورة)</label>
+                <label for="photoInput">الصورة الشخصية</label>
                 <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" />
               </div>
               <button type="button" class="btn" id="removePhotoBtn">إزالة الصورة</button>
@@ -260,58 +323,94 @@
           </div>
         </div>
 
-        <div class="panel">
-          <h2 id="formHeading">البيانات الشخصية والهدف الوظيفي</h2>
+        <div class="panel" id="guidedPanel" style="display: none;">
+          <div class="panel-header">
+            <h2>البناء بالأسئلة المتتابعة</h2>
+            <button type="button" class="btn" id="speakQuestionBtn">🔊 نطق السؤال</button>
+          </div>
+          <div class="guided-box">
+            <span class="guided-step-badge" id="guidedStepBadge">سؤال 1 من 6</span>
+            <div class="guided-question" id="guidedQuestionText"></div>
+            <div class="field">
+              <textarea id="guidedAnswerInput" placeholder="اكتب إجابتك هنا أو استخدم الإدخال الصوتي..."></textarea>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn" id="prevStepBtn">السابق</button>
+              <button type="button" class="btn" id="voiceInputBtn">🎤 تحدث الآن</button>
+              <button type="button" class="btn btn-primary" id="nextStepBtn">حفظ والانتقال للتالي</button>
+              <button type="button" class="btn" id="skipStepBtn">تخطي القسم</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="manualPanel">
+          <div class="panel-header">
+            <h2>البيانات والأقسام</h2>
+          </div>
+
           <div class="grid-2">
             <div class="field">
-              <label for="fullName" id="lblName">الاسم الكامل</label>
-              <input type="text" id="fullName" placeholder="مثال: ياسر..." />
+              <label for="fullName">الاسم الكامل</label>
+              <input type="text" id="fullName" placeholder="الاسم الكامل" />
             </div>
             <div class="field">
-              <label for="targetRole" id="lblRole">المسمى الوظيفي المستهدف</label>
-              <input type="text" id="targetRole" placeholder="مثال: أخصائي رياضيات / مدرب" />
+              <label for="targetRole">المسمى الوظيفي المستهدف</label>
+              <input type="text" id="targetRole" placeholder="المسمى الوظيفي المستهدف" />
             </div>
             <div class="field">
-              <label for="phone" id="lblPhone">رقم الجوال</label>
+              <label for="phone">رقم الجوال</label>
               <input type="text" id="phone" placeholder="05xxxxxxxx" />
             </div>
             <div class="field">
-              <label for="city" id="lblCity">المدينة</label>
-              <input type="text" id="city" placeholder="جازان" />
+              <label for="city">المدينة</label>
+              <input type="text" id="city" placeholder="المدينة" />
             </div>
           </div>
 
           <div class="field">
-            <label for="email" id="lblEmail">البريد الإلكتروني</label>
+            <label for="email">البريد الإلكتروني</label>
             <input type="email" id="email" placeholder="name@example.com" />
           </div>
 
           <div class="field">
-            <label for="objective" id="lblObjective">الهدف الوظيفي / الملخص المهني</label>
-            <textarea id="objective" placeholder="اكتب نبذة مختصرة وواضحة عن خبراتك وأهدافك المهنية..."></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="objective">الهدف الوظيفي</label>
+              <label class="include-toggle"><input type="checkbox" id="incObjective" checked /> تضمين القسم</label>
+            </div>
+            <textarea id="objective" placeholder="نبذة مختصرة عن هدفك المهني..."></textarea>
           </div>
 
           <div class="field">
-            <label for="educationText" id="lblEducation">التعليم والمؤهلات (سطر لكل مؤهل)</label>
-            <textarea id="educationText" placeholder="بكالوريوس رياضيات مع مرتبة الشرف - 2025"></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="experienceText">الخبرات أو التطوع أو المشاريع (سطر لكل عنصر)</label>
+              <label class="include-toggle"><input type="checkbox" id="incExperience" checked /> تضمين القسم</label>
+            </div>
+            <textarea id="experienceText" placeholder="إن لم يكن لديك خبرة وظيفية، يمكنك كتابة عمل تطوعي أو مشروع تخرج أو مبادرة..."></textarea>
           </div>
 
           <div class="field">
-            <label for="experienceText" id="lblExperience">الخبرات والمشاريع (سطر لكل خبرة أو مشروع)</label>
-            <textarea id="experienceText" placeholder="مدرب رياضيات - الكلية التقنية - 2025 إلى الآن"></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="educationText">التعليم والمؤهلات (سطر لكل مؤهل)</label>
+              <label class="include-toggle"><input type="checkbox" id="incEducation" checked /> تضمين القسم</label>
+            </div>
+            <textarea id="educationText" placeholder="المؤهل العلمي والجهة وسنة التخرج"></textarea>
           </div>
 
           <div class="field">
-            <label for="skillsText" id="lblSkills">المهارات (افصل بفاصلة أو سطر جديد)</label>
-            <textarea id="skillsText" placeholder="التحليل الرياضي، إعداد المناهج، Excel، العمل الجماعي"></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="skillsText">المهارات (افصل بفاصلة أو سطر)</label>
+              <label class="include-toggle"><input type="checkbox" id="incSkills" checked /> تضمين القسم</label>
+            </div>
+            <textarea id="skillsText" placeholder="أدخل مهاراتك الأساسية"></textarea>
           </div>
 
           <div class="field">
-            <label for="coursesText" id="lblCourses">الدورات والشهادات (سطر لكل دورة أو شهادة)</label>
-            <textarea id="coursesText" placeholder="رخصة فال للوساطة والتسويق العقاري"></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="coursesText">الدورات والشهادات (سطر لكل دورة)</label>
+              <label class="include-toggle"><input type="checkbox" id="incCourses" checked /> تضمين القسم</label>
+            </div>
+            <textarea id="coursesText" placeholder="الدورات أو الرخص المهنية"></textarea>
           </div>
-
-          <p class="status-note" id="saveStatus">يتم حفظ التعديلات تلقائياً ومشاركتها مع صفحة فحص ATS ودليل الجهات.</p>
         </div>
       </section>
 
@@ -326,27 +425,27 @@
             <img id="prevPhoto" class="cv-avatar" alt="Avatar" />
           </div>
 
-          <div class="cv-section" id="secObjective">
+          <div class="cv-section" id="secObjective" style="display: none;">
             <div class="cv-section-title" id="titleObjective">الهدف الوظيفي</div>
             <p id="prevObjective"></p>
           </div>
 
-          <div class="cv-section" id="secExperience">
-            <div class="cv-section-title" id="titleExperience">الخبرات والمشاريع</div>
+          <div class="cv-section" id="secExperience" style="display: none;">
+            <div class="cv-section-title" id="titleExperience">الخبرات والتطوع والمشاريع</div>
             <ul id="prevExperience" style="padding-inline-start: 18px;"></ul>
           </div>
 
-          <div class="cv-section" id="secEducation">
+          <div class="cv-section" id="secEducation" style="display: none;">
             <div class="cv-section-title" id="titleEducation">التعليم والمؤهلات</div>
             <ul id="prevEducation" style="padding-inline-start: 18px;"></ul>
           </div>
 
-          <div class="cv-section" id="secSkills">
+          <div class="cv-section" id="secSkills" style="display: none;">
             <div class="cv-section-title" id="titleSkills">المهارات</div>
             <p id="prevSkills"></p>
           </div>
 
-          <div class="cv-section" id="secCourses">
+          <div class="cv-section" id="secCourses" style="display: none;">
             <div class="cv-section-title" id="titleCourses">الدورات والشهادات</div>
             <ul id="prevCourses" style="padding-inline-start: 18px;"></ul>
           </div>
@@ -358,8 +457,19 @@
   <script src="assets/js/storage.js"></script>
   <script>
     let state = MasarStore.get();
+    state.sections = state.sections || {
+      objective: true,
+      experience: true,
+      education: true,
+      skills: true,
+      courses: true
+    };
 
     const els = {
+      modeManualBtn: document.getElementById('modeManualBtn'),
+      modeGuidedBtn: document.getElementById('modeGuidedBtn'),
+      manualPanel: document.getElementById('manualPanel'),
+      guidedPanel: document.getElementById('guidedPanel'),
       langSelect: document.getElementById('langSelect'),
       densitySelect: document.getElementById('densitySelect'),
       templateSelect: document.getElementById('templateSelect'),
@@ -373,10 +483,15 @@
       city: document.getElementById('city'),
       email: document.getElementById('email'),
       objective: document.getElementById('objective'),
-      educationText: document.getElementById('educationText'),
       experienceText: document.getElementById('experienceText'),
+      educationText: document.getElementById('educationText'),
       skillsText: document.getElementById('skillsText'),
       coursesText: document.getElementById('coursesText'),
+      incObjective: document.getElementById('incObjective'),
+      incExperience: document.getElementById('incExperience'),
+      incEducation: document.getElementById('incEducation'),
+      incSkills: document.getElementById('incSkills'),
+      incCourses: document.getElementById('incCourses'),
       cvPreview: document.getElementById('cvPreview'),
       prevName: document.getElementById('prevName'),
       prevRole: document.getElementById('prevRole'),
@@ -387,22 +502,34 @@
       prevEducation: document.getElementById('prevEducation'),
       prevSkills: document.getElementById('prevSkills'),
       prevCourses: document.getElementById('prevCourses'),
+      guidedStepBadge: document.getElementById('guidedStepBadge'),
+      guidedQuestionText: document.getElementById('guidedQuestionText'),
+      guidedAnswerInput: document.getElementById('guidedAnswerInput'),
+      prevStepBtn: document.getElementById('prevStepBtn'),
+      nextStepBtn: document.getElementById('nextStepBtn'),
+      skipStepBtn: document.getElementById('skipStepBtn'),
+      speakQuestionBtn: document.getElementById('speakQuestionBtn'),
+      voiceInputBtn: document.getElementById('voiceInputBtn'),
       loadSampleBtn: document.getElementById('loadSampleBtn'),
       resetBtn: document.getElementById('resetBtn')
     };
 
+    const guidedSteps = [
+      { key: 'fullName', q: 'ما اسمك الكامل الذي تود ظهوره في السيرة الذاتية؟' },
+      { key: 'targetRole', q: 'ما المسمى الوظيفي أو المجال الذي تستهدفه حالياً؟' },
+      { key: 'objective', q: 'اكتب هدفاً وظيفياً مختصراً يوضح ما تقدمه وما تطمح إليه.' },
+      { key: 'experience', q: 'ما خبراتك أو أعمالك التطوعية أو مشاريعك؟ (اكتب كل عنصر في سطر، أو اتركه فارغاً إن لم يوجد)' },
+      { key: 'education', q: 'ما مؤهلاتك الدراسية والجهة التعليمية وسنة التخرج؟ (سطر لكل مؤهل)' },
+      { key: 'skills', q: 'ما أبرز مهاراتك ودوراتك التي تدعم فرصتك في الوظيفة؟' }
+    ];
+    let currentStep = 0;
+
     function splitLines(text) {
-      return (text || '')
-        .split(/\r?\n/)
-        .map(s => s.trim())
-        .filter(Boolean);
+      return (text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     }
 
     function splitSkills(text) {
-      return (text || '')
-        .split(/[\n،,]/)
-        .map(s => s.trim())
-        .filter(Boolean);
+      return (text || '').split(/[\n،,]/).map(s => s.trim()).filter(Boolean);
     }
 
     function getActiveProfile() {
@@ -411,7 +538,19 @@
       return state[lang];
     }
 
-    function syncFormFromState() {
+    function renderListIfIncluded(ulEl, secEl, included, items) {
+      ulEl.innerHTML = '';
+      const hasItems = included && Array.isArray(items) && items.length > 0;
+      secEl.style.display = hasItems ? 'block' : 'none';
+      if (!hasItems) return;
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ulEl.appendChild(li);
+      });
+    }
+
+    function syncAll() {
       const isEn = state.lang === 'en';
       document.documentElement.lang = isEn ? 'en' : 'ar';
       document.documentElement.dir = isEn ? 'ltr' : 'rtl';
@@ -433,6 +572,12 @@
         els.prevPhoto.removeAttribute('src');
       }
 
+      els.incObjective.checked = state.sections.objective !== false;
+      els.incExperience.checked = state.sections.experience !== false;
+      els.incEducation.checked = state.sections.education !== false;
+      els.incSkills.checked = state.sections.skills !== false;
+      els.incCourses.checked = state.sections.courses !== false;
+
       const p = getActiveProfile();
       els.fullName.value = p.fullName || '';
       els.targetRole.value = p.targetRole || '';
@@ -440,55 +585,49 @@
       els.city.value = p.city || '';
       els.email.value = p.email || '';
       els.objective.value = p.objective || '';
-      els.educationText.value = (p.education || []).join('\n');
       els.experienceText.value = (p.experience || []).join('\n');
+      els.educationText.value = (p.education || []).join('\n');
       els.skillsText.value = (p.skills || []).join(', ');
       els.coursesText.value = (p.courses || []).join('\n');
 
-      renderPreview(p, isEn);
-    }
-
-    function renderList(ulEl, items) {
-      ulEl.innerHTML = '';
-      (items || []).forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        ulEl.appendChild(li);
-      });
-      ulEl.parentElement.style.display = items && items.length ? 'block' : 'none';
-    }
-
-    function renderPreview(p, isEn) {
       els.cvPreview.classList.toggle('compact', state.density === 'compact');
-
       els.prevName.textContent = p.fullName || (isEn ? 'Your Full Name' : 'الاسم الكامل');
       els.prevRole.textContent = p.targetRole || (isEn ? 'Target Role' : 'المسمى الوظيفي المستهدف');
-
-      const contactParts = [p.city, p.phone, p.email].filter(Boolean);
-      els.prevContact.textContent = contactParts.join('  •  ');
+      els.prevContact.textContent = [p.city, p.phone, p.email].filter(Boolean).join('  •  ');
 
       document.getElementById('titleObjective').textContent = isEn ? 'Career Objective' : 'الهدف الوظيفي';
-      document.getElementById('titleExperience').textContent = isEn ? 'Experience & Projects' : 'الخبرات والمشاريع';
+      document.getElementById('titleExperience').textContent = isEn ? 'Experience, Volunteering & Projects' : 'الخبرات والتطوع والمشاريع';
       document.getElementById('titleEducation').textContent = isEn ? 'Education' : 'التعليم والمؤهلات';
       document.getElementById('titleSkills').textContent = isEn ? 'Skills' : 'المهارات';
       document.getElementById('titleCourses').textContent = isEn ? 'Certifications & Courses' : 'الدورات والشهادات';
 
+      const hasObj = state.sections.objective !== false && Boolean(p.objective);
+      document.getElementById('secObjective').style.display = hasObj ? 'block' : 'none';
       els.prevObjective.textContent = p.objective || '';
-      document.getElementById('secObjective').style.display = p.objective ? 'block' : 'none';
 
-      renderList(els.prevExperience, p.experience);
-      renderList(els.prevEducation, p.education);
-      renderList(els.prevCourses, p.courses);
+      renderListIfIncluded(els.prevExperience, document.getElementById('secExperience'), state.sections.experience !== false, p.experience);
+      renderListIfIncluded(els.prevEducation, document.getElementById('secEducation'), state.sections.education !== false, p.education);
+      renderListIfIncluded(els.prevCourses, document.getElementById('secCourses'), state.sections.courses !== false, p.courses);
 
-      const skillsArr = p.skills || [];
-      els.prevSkills.textContent = skillsArr.join(isEn ? ' • ' : ' • ');
-      document.getElementById('secSkills').style.display = skillsArr.length ? 'block' : 'none';
+      const hasSkills = state.sections.skills !== false && Array.isArray(p.skills) && p.skills.length > 0;
+      document.getElementById('secSkills').style.display = hasSkills ? 'block' : 'none';
+      els.prevSkills.textContent = hasSkills ? p.skills.join(' • ') : '';
+
+      renderGuidedStep();
     }
 
-    function handleInputChange() {
+    function saveFromManual() {
       state.lang = els.langSelect.value;
       state.density = els.densitySelect.value;
       state.template = els.templateSelect.value;
+
+      state.sections = {
+        objective: els.incObjective.checked,
+        experience: els.incExperience.checked,
+        education: els.incEducation.checked,
+        skills: els.incSkills.checked,
+        courses: els.incCourses.checked
+      };
 
       const p = getActiveProfile();
       p.fullName = els.fullName.value.trim();
@@ -497,20 +636,117 @@
       p.city = els.city.value.trim();
       p.email = els.email.value.trim();
       p.objective = els.objective.value.trim();
-      p.education = splitLines(els.educationText.value);
       p.experience = splitLines(els.experienceText.value);
+      p.education = splitLines(els.educationText.value);
       p.skills = splitSkills(els.skillsText.value);
       p.courses = splitLines(els.coursesText.value);
 
       MasarStore.save(state);
-      syncFormFromState();
+      syncAll();
     }
+
+    function renderGuidedStep() {
+      const step = guidedSteps[currentStep];
+      const p = getActiveProfile();
+      els.guidedStepBadge.textContent = `سؤال ${currentStep + 1} من ${guidedSteps.length}`;
+      els.guidedQuestionText.textContent = step.q;
+
+      if (step.key === 'experience' || step.key === 'education') {
+        els.guidedAnswerInput.value = (p[step.key] || []).join('\n');
+      } else if (step.key === 'skills') {
+        els.guidedAnswerInput.value = (p.skills || []).join(', ');
+      } else {
+        els.guidedAnswerInput.value = p[step.key] || '';
+      }
+    }
+
+    function applyGuidedAnswer(moveNext) {
+      const step = guidedSteps[currentStep];
+      const p = getActiveProfile();
+      const val = els.guidedAnswerInput.value.trim();
+
+      if (step.key === 'experience' || step.key === 'education') {
+        p[step.key] = splitLines(val);
+        if (step.key === 'experience' && p.experience.length === 0) {
+          state.sections.experience = false;
+        } else if (step.key === 'experience' && p.experience.length > 0) {
+          state.sections.experience = true;
+        }
+      } else if (step.key === 'skills') {
+        p.skills = splitSkills(val);
+      } else {
+        p[step.key] = val;
+      }
+
+      MasarStore.save(state);
+      if (moveNext && currentStep < guidedSteps.length - 1) {
+        currentStep++;
+      }
+      syncAll();
+    }
+
+    els.modeManualBtn.addEventListener('click', () => {
+      els.modeManualBtn.classList.add('active');
+      els.modeGuidedBtn.classList.remove('active');
+      els.manualPanel.style.display = 'block';
+      els.guidedPanel.style.display = 'none';
+    });
+
+    els.modeGuidedBtn.addEventListener('click', () => {
+      els.modeGuidedBtn.classList.add('active');
+      els.modeManualBtn.classList.remove('active');
+      els.manualPanel.style.display = 'none';
+      els.guidedPanel.style.display = 'block';
+      renderGuidedStep();
+    });
+
+    els.prevStepBtn.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep--;
+        renderGuidedStep();
+      }
+    });
+
+    els.nextStepBtn.addEventListener('click', () => applyGuidedAnswer(true));
+    els.skipStepBtn.addEventListener('click', () => {
+      els.guidedAnswerInput.value = '';
+      applyGuidedAnswer(true);
+    });
+
+    els.speakQuestionBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(els.guidedQuestionText.textContent);
+        utter.lang = state.lang === 'en' ? 'en-US' : 'ar-SA';
+        window.speechSynthesis.speak(utter);
+      }
+    });
+
+    els.voiceInputBtn.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('المتصفح الحالي لا يدعم الإدخال الصوتي المباشر.');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = state.lang === 'en' ? 'en-US' : 'ar-SA';
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        els.guidedAnswerInput.value = els.guidedAnswerInput.value
+          ? `${els.guidedAnswerInput.value} ${transcript}`
+          : transcript;
+      };
+      rec.start();
+    });
 
     [
       els.langSelect, els.densitySelect, els.templateSelect,
       els.fullName, els.targetRole, els.phone, els.city, els.email,
-      els.objective, els.educationText, els.experienceText, els.skillsText, els.coursesText
-    ].forEach(input => input.addEventListener('input', handleInputChange));
+      els.objective, els.experienceText, els.educationText, els.skillsText, els.coursesText,
+      els.incObjective, els.incExperience, els.incEducation, els.incSkills, els.incCourses
+    ].forEach(el => {
+      el.addEventListener('input', saveFromManual);
+      el.addEventListener('change', saveFromManual);
+    });
 
     els.photoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -519,7 +755,7 @@
       reader.onload = () => {
         state.photo = reader.result;
         MasarStore.save(state);
-        syncFormFromState();
+        syncAll();
       };
       reader.readAsDataURL(file);
     });
@@ -528,39 +764,42 @@
       state.photo = '';
       els.photoInput.value = '';
       MasarStore.save(state);
-      syncFormFromState();
+      syncAll();
     });
 
     els.loadSampleBtn.addEventListener('click', () => {
       state.lang = 'ar';
       state.template = 'ar-classic-ats';
+      state.sections = { objective: true, experience: true, education: true, skills: true, courses: true };
       state.ar = {
         fullName: 'ياسر بن محمد',
         targetRole: 'أخصائي رياضيات ومدرب جامعي',
         phone: '0500000000',
         city: 'جازان',
         email: 'yasser.example@domain.sa',
-        objective: 'خريج بكالوريوس رياضيات مع مرتبة الشرف وأول القسم، أمتلك خبرة في التدريب الأكاديمي، بناء الاختبارات، وتنظيم الأنشطة والعمليات الإدارية بدقة عالية.',
+        objective: 'خريج بكالوريوس رياضيات مع مرتبة الشرف، أجمع بين التدريب الأكاديمي وبناء الأنظمة التنظيمية وتطوير المحتوى التعليمي.',
+        experience: [
+          'مدرب رياضيات ومسؤول أنشطة طلابية — الكلية التقنية (2025 – الآن)',
+          'تطوع ومبادرات تنظيمية وإعداد نماذج عمل رقمية لخدمة المتدربين والفرق'
+        ],
         education: [
           'بكالوريوس في الرياضيات — تقدير امتياز مع مرتبة الشرف (الأول على القسم في الاختبار المعياري)'
         ],
-        experience: [
-          'مدرب رياضيات ومسؤول الأنشطة الطلابية — الكلية التقنية (2025 – الآن)',
-          'تصميم بنوك أسئلة عشوائية وأدوات تنظيم إدارية ورقمية للمتدربين واللجان'
-        ],
-        skills: ['التحليل الرياضي', 'إعداد وتقييم الاختبارات', 'إدارة الأنشطة والفرق', 'Microsoft Excel', 'تنظيم البيانات'],
+        skills: ['التحليل الرياضي', 'إعداد الاختبارات', 'إدارة الأنشطة', 'Excel', 'تنظيم البيانات'],
         courses: ['رخصة فال للوساطة والتسويق العقاري']
       };
       MasarStore.save(state);
-      syncFormFromState();
+      syncAll();
     });
 
     els.resetBtn.addEventListener('click', () => {
       state = MasarStore.reset();
-      syncFormFromState();
+      state.sections = { objective: true, experience: true, education: true, skills: true, courses: true };
+      currentStep = 0;
+      syncAll();
     });
 
-    syncFormFromState();
+    syncAll();
   </script>
 </body>
 </html>
