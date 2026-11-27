@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تصميم السيرة الذاتية | مسار CV</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .panel h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+    .btn-danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .field textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+    .photo-box {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      background: #f0f9ff;
+      margin-bottom: 14px;
+    }
+    .photo-box.visible {
+      display: flex;
+    }
+    .photo-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .cv-sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .cv-sheet.compact {
+      padding: 18px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .cv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .cv-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .cv-avatar.visible {
+      display: block;
+    }
+    .cv-section {
+      margin-bottom: 14px;
+    }
+    .cv-section-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3px;
+    }
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    @media print {
+      .navbar,
+      .editor-col,
+      .toolbar-actions,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .builder-layout {
+        display: block;
+      }
+      .cv-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">مسار <span>CV</span></a>
+    <nav class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="builder.html" class="active">تصميم السيرة</a>
+      <a href="ats.html">فحص ATS</a>
+      <a href="directory.html">الجهات والإرسال</a>
+      <a href="assistant.html">المساعد الذكي</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-primary" onclick="window.print()">تحميل / طباعة PDF</button>
+      <button type="button" class="btn" id="loadSampleBtn">تعبئة سيرة تجريبية</button>
+      <button type="button" class="btn btn-danger" id="resetBtn">مسح البيانات</button>
+    </div>
+
+    <div class="builder-layout">
+      <section class="editor-col">
+        <div class="panel">
+          <h2>الإعدادات والنموذج</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="langSelect">لغة السيرة الذاتية</label>
+              <select id="langSelect">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="densitySelect">كثافة المحتوى والمسافات</label>
+              <select id="densitySelect">
+                <option value="comfortable">مريح (افتراضي)</option>
+                <option value="compact">مضغوط (مناسب لصفحة واحدة)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="templateSelect">اختر النموذج</label>
+            <select id="templateSelect">
+              <option value="ar-classic-ats">عربي رسمي ATS (بدون صورة)</option>
+              <option value="ar-photo">عربي بصورة شخصية</option>
+              <option value="ar-modern-photo">عربي عصري بصورة</option>
+              <option value="en-classic-ats">English Classic ATS (No Photo)</option>
+              <option value="en-modern-photo">English Modern + Photo</option>
+            </select>
+          </div>
+
+          <div class="photo-box" id="photoBox">
+            <img id="photoPreview" class="photo-preview" alt="الصورة الشخصية" />
+            <div style="flex: 1;">
+              <div class="field" style="margin-bottom: 6px;">
+                <label for="photoInput">الصورة الشخصية (تظهر فقط في النماذج الداعمة للصورة)</label>
+                <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" />
+              </div>
+              <button type="button" class="btn" id="removePhotoBtn">إزالة الصورة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 id="formHeading">البيانات الشخصية والهدف الوظيفي</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fullName" id="lblName">الاسم الكامل</label>
+              <input type="text" id="fullName" placeholder="مثال: ياسر..." />
+            </div>
+            <div class="field">
+              <label for="targetRole" id="lblRole">المسمى الوظيفي المستهدف</label>
+              <input type="text" id="targetRole" placeholder="مثال: أخصائي رياضيات / مدرب" />
+            </div>
+            <div class="field">
+              <label for="phone" id="lblPhone">رقم الجوال</label>
+              <input type="text" id="phone" placeholder="05xxxxxxxx" />
+            </div>
+            <div class="field">
+              <label for="city" id="lblCity">المدينة</label>
+              <input type="text" id="city" placeholder="جازان" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email" id="lblEmail">البريد الإلكتروني</label>
+            <input type="email" id="email" placeholder="name@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="objective" id="lblObjective">الهدف الوظيفي / الملخص المهني</label>
+            <textarea id="objective" placeholder="اكتب نبذة مختصرة وواضحة عن خبراتك وأهدافك المهنية..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="educationText" id="lblEducation">التعليم والمؤهلات (سطر لكل مؤهل)</label>
+            <textarea id="educationText" placeholder="بكالوريوس رياضيات مع مرتبة الشرف - 2025"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="experienceText" id="lblExperience">الخبرات والمشاريع (سطر لكل خبرة أو مشروع)</label>
+            <textarea id="experienceText" placeholder="مدرب رياضيات - الكلية التقنية - 2025 إلى الآن"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="skillsText" id="lblSkills">المهارات (افصل بفاصلة أو سطر جديد)</label>
+            <textarea id="skillsText" placeholder="التحليل الرياضي، إعداد المناهج، Excel، العمل الجماعي"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="coursesText" id="lblCourses">الدورات والشهادات (سطر لكل دورة أو شهادة)</label>
+            <textarea id="coursesText" placeholder="رخصة فال للوساطة والتسويق العقاري"></textarea>
+          </div>
+
+          <p class="status-note" id="saveStatus">يتم حفظ التعديلات تلقائياً ومشاركتها مع صفحة فحص ATS ودليل الجهات.</p>
+        </div>
+      </section>
+
+      <aside class="preview-col">
+        <div class="cv-sheet" id="cvPreview">
+          <div class="cv-header">
+            <div>
+              <h2 id="prevName" style="font-size: 1.45rem; color: var(--primary);">الاسم الكامل</h2>
+              <div id="prevRole" style="color: var(--accent-hover); font-weight: 700;">المسمى الوظيفي المستهدف</div>
+              <div id="prevContact" style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;"></div>
+            </div>
+            <img id="prevPhoto" class="cv-avatar" alt="Avatar" />
+          </div>
+
+          <div class="cv-section" id="secObjective">
+            <div class="cv-section-title" id="titleObjective">الهدف الوظيفي</div>
+            <p id="prevObjective"></p>
+          </div>
+
+          <div class="cv-section" id="secExperience">
+            <div class="cv-section-title" id="titleExperience">الخبرات والمشاريع</div>
+            <ul id="prevExperience" style="padding-inline-start: 18px;"></ul>
+          </div>
+
+          <div class="cv-section" id="secEducation">
+            <div class="cv-section-title" id="titleEducation">التعليم والمؤهلات</div>
+            <ul id="prevEducation" style="padding-inline-start: 18px;"></ul>
+          </div>
+
+          <div class="cv-section" id="secSkills">
+            <div class="cv-section-title" id="titleSkills">المهارات</div>
+            <p id="prevSkills"></p>
+          </div>
+
+          <div class="cv-section" id="secCourses">
+            <div class="cv-section-title" id="titleCourses">الدورات والشهادات</div>
+            <ul id="prevCourses" style="padding-inline-start: 18px;"></ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script>
+    let state = MasarStore.get();
+
+    const els = {
+      langSelect: document.getElementById('langSelect'),
+      densitySelect: document.getElementById('densitySelect'),
+      templateSelect: document.getElementById('templateSelect'),
+      photoBox: document.getElementById('photoBox'),
+      photoInput: document.getElementById('photoInput'),
+      photoPreview: document.getElementById('photoPreview'),
+      removePhotoBtn: document.getElementById('removePhotoBtn'),
+      fullName: document.getElementById('fullName'),
+      targetRole: document.getElementById('targetRole'),
+      phone: document.getElementById('phone'),
+      city: document.getElementById('city'),
+      email: document.getElementById('email'),
+      objective: document.getElementById('objective'),
+      educationText: document.getElementById('educationText'),
+      experienceText: document.getElementById('experienceText'),
+      skillsText: document.getElementById('skillsText'),
+      coursesText: document.getElementById('coursesText'),
+      cvPreview: document.getElementById('cvPreview'),
+      prevName: document.getElementById('prevName'),
+      prevRole: document.getElementById('prevRole'),
+      prevContact: document.getElementById('prevContact'),
+      prevPhoto: document.getElementById('prevPhoto'),
+      prevObjective: document.getElementById('prevObjective'),
+      prevExperience: document.getElementById('prevExperience'),
+      prevEducation: document.getElementById('prevEducation'),
+      prevSkills: document.getElementById('prevSkills'),
+      prevCourses: document.getElementById('prevCourses'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      resetBtn: document.getElementById('resetBtn')
+    };
+
+    function splitLines(text) {
+      return (text || '')
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function splitSkills(text) {
+      return (text || '')
+        .split(/[\n،,]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function getActiveProfile() {
+      const lang = state.lang === 'en' ? 'en' : 'ar';
+      if (!state[lang]) state[lang] = structuredClone(defaultCVData[lang]);
+      return state[lang];
+    }
+
+    function syncFormFromState() {
+      const isEn = state.lang === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'ar';
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      els.cvPreview.dir = isEn ? 'ltr' : 'rtl';
+
+      els.langSelect.value = state.lang;
+      els.densitySelect.value = state.density || 'comfortable';
+      els.templateSelect.value = state.template || 'ar-classic-ats';
+
+      const supportsPhoto = MasarStore.templateHasPhoto(state.template);
+      els.photoBox.classList.toggle('visible', supportsPhoto);
+      els.prevPhoto.classList.toggle('visible', supportsPhoto && Boolean(state.photo));
+
+      if (state.photo) {
+        els.photoPreview.src = state.photo;
+        els.prevPhoto.src = state.photo;
+      } else {
+        els.photoPreview.removeAttribute('src');
+        els.prevPhoto.removeAttribute('src');
+      }
+
+      const p = getActiveProfile();
+      els.fullName.value = p.fullName || '';
+      els.targetRole.value = p.targetRole || '';
+      els.phone.value = p.phone || '';
+      els.city.value = p.city || '';
+      els.email.value = p.email || '';
+      els.objective.value = p.objective || '';
+      els.educationText.value = (p.education || []).join('\n');
+      els.experienceText.value = (p.experience || []).join('\n');
+      els.skillsText.value = (p.skills || []).join(', ');
+      els.coursesText.value = (p.courses || []).join('\n');
+
+      renderPreview(p, isEn);
+    }
+
+    function renderList(ulEl, items) {
+      ulEl.innerHTML = '';
+      (items || []).forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ulEl.appendChild(li);
+      });
+      ulEl.parentElement.style.display = items && items.length ? 'block' : 'none';
+    }
+
+    function renderPreview(p, isEn) {
+      els.cvPreview.classList.toggle('compact', state.density === 'compact');
+
+      els.prevName.textContent = p.fullName || (isEn ? 'Your Full Name' : 'الاسم الكامل');
+      els.prevRole.textContent = p.targetRole || (isEn ? 'Target Role' : 'المسمى الوظيفي المستهدف');
+
+      const contactParts = [p.city, p.phone, p.email].filter(Boolean);
+      els.prevContact.textContent = contactParts.join('  •  ');
+
+      document.getElementById('titleObjective').textContent = isEn ? 'Career Objective' : 'الهدف الوظيفي';
+      document.getElementById('titleExperience').textContent = isEn ? 'Experience & Projects' : 'الخبرات والمشاريع';
+      document.getElementById('titleEducation').textContent = isEn ? 'Education' : 'التعليم والمؤهلات';
+      document.getElementById('titleSkills').textContent = isEn ? 'Skills' : 'المهارات';
+      document.getElementById('titleCourses').textContent = isEn ? 'Certifications & Courses' : 'الدورات والشهادات';
+
+      els.prevObjective.textContent = p.objective || '';
+      document.getElementById('secObjective').style.display = p.objective ? 'block' : 'none';
+
+      renderList(els.prevExperience, p.experience);
+      renderList(els.prevEducation, p.education);
+      renderList(els.prevCourses, p.courses);
+
+      const skillsArr = p.skills || [];
+      els.prevSkills.textContent = skillsArr.join(isEn ? ' • ' : ' • ');
+      document.getElementById('secSkills').style.display = skillsArr.length ? 'block' : 'none';
+    }
+
+    function handleInputChange() {
+      state.lang = els.langSelect.value;
+      state.density = els.densitySelect.value;
+      state.template = els.templateSelect.value;
+
+      const p = getActiveProfile();
+      p.fullName = els.fullName.value.trim();
+      p.targetRole = els.targetRole.value.trim();
+      p.phone = els.phone.value.trim();
+      p.city = els.city.value.trim();
+      p.email = els.email.value.trim();
+      p.objective = els.objective.value.trim();
+      p.education = splitLines(els.educationText.value);
+      p.experience = splitLines(els.experienceText.value);
+      p.skills = splitSkills(els.skillsText.value);
+      p.courses = splitLines(els.coursesText.value);
+
+      MasarStore.save(state);
+      syncFormFromState();
+    }
+
+    [
+      els.langSelect, els.densitySelect, els.templateSelect,
+      els.fullName, els.targetRole, els.phone, els.city, els.email,
+      els.objective, els.educationText, els.experienceText, els.skillsText, els.coursesText
+    ].forEach(input => input.addEventListener('input', handleInputChange));
+
+    els.photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.photo = reader.result;
+        MasarStore.save(state);
+        syncFormFromState();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    els.removePhotoBtn.addEventListener('click', () => {
+      state.photo = '';
+      els.photoInput.value = '';
+      MasarStore.save(state);
+      syncFormFromState();
+    });
+
+    els.loadSampleBtn.addEventListener('click', () => {
+      state.lang = 'ar';
+      state.template = 'ar-classic-ats';
+      state.ar = {
+        fullName: 'ياسر بن محمد',
+        targetRole: 'أخصائي رياضيات ومدرب جامعي',
+        phone: '0500000000',
+        city: 'جازان',
+        email: 'yasser.example@domain.sa',
+        objective: 'خريج بكالوريوس رياضيات مع مرتبة الشرف وأول القسم، أمتلك خبرة في التدريب الأكاديمي، بناء الاختبارات، وتنظيم الأنشطة والعمليات الإدارية بدقة عالية.',
+        education: [
+          'بكالوريوس في الرياضيات — تقدير امتياز مع مرتبة الشرف (الأول على القسم في الاختبار المعياري)'
+        ],
+        experience: [
+          'مدرب رياضيات ومسؤول الأنشطة الطلابية — الكلية التقنية (2025 – الآن)',
+          'تصميم بنوك أسئلة عشوائية وأدوات تنظيم إدارية ورقمية للمتدربين واللجان'
+        ],
+        skills: ['التحليل الرياضي', 'إعداد وتقييم الاختبارات', 'إدارة الأنشطة والفرق', 'Microsoft Excel', 'تنظيم البيانات'],
+        courses: ['رخصة فال للوساطة والتسويق العقاري']
+      };
+      MasarStore.save(state);
+      syncFormFromState();
+    });
+
+    els.resetBtn.addEventListener('click', () => {
+      state = MasarStore.reset();
+      syncFormFromState();
+    });
+
+    syncFormFromState();
+  </script>
+</body>
+</html>
