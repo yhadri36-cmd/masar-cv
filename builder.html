@@ -33,6 +33,7 @@
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
     .panel-header h2 {
       font-size: 1.1rem;
@@ -184,6 +185,11 @@
       color: var(--primary);
       margin-bottom: 10px;
     }
+    .voice-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
     .cv-sheet {
       background: #fff;
       border: 1px solid var(--border);
@@ -302,13 +308,7 @@
 
           <div class="field">
             <label for="templateSelect">اختر النموذج</label>
-            <select id="templateSelect">
-              <option value="ar-classic-ats">عربي رسمي ATS (بدون صورة)</option>
-              <option value="ar-photo">عربي بصورة شخصية</option>
-              <option value="ar-modern-photo">عربي عصري بصورة</option>
-              <option value="en-classic-ats">English Classic ATS (No Photo)</option>
-              <option value="en-modern-photo">English Modern + Photo</option>
-            </select>
+            <select id="templateSelect"></select>
           </div>
 
           <div class="photo-box" id="photoBox">
@@ -326,7 +326,10 @@
         <div class="panel" id="guidedPanel" style="display: none;">
           <div class="panel-header">
             <h2>البناء بالأسئلة المتتابعة</h2>
-            <button type="button" class="btn" id="speakQuestionBtn">🔊 نطق السؤال</button>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn" id="speakQuestionBtn">🔊 نطق السؤال</button>
+              <button type="button" class="btn" id="stopSpeakBtn">⏹ إيقاف</button>
+            </div>
           </div>
           <div class="guided-box">
             <span class="guided-step-badge" id="guidedStepBadge">سؤال 1 من 6</span>
@@ -340,6 +343,7 @@
               <button type="button" class="btn btn-primary" id="nextStepBtn">حفظ والانتقال للتالي</button>
               <button type="button" class="btn" id="skipStepBtn">تخطي القسم</button>
             </div>
+            <div class="voice-status" id="voiceStatus">يتم اختيار أفضل صوت متاح تلقائياً حسب لغة السيرة.</div>
           </div>
         </div>
 
@@ -465,6 +469,18 @@
       courses: true
     };
 
+    const templatesByLang = {
+      ar: [
+        { value: 'ar-classic-ats', label: 'عربي رسمي ATS (بدون صورة)' },
+        { value: 'ar-photo', label: 'عربي بصورة شخصية' },
+        { value: 'ar-modern-photo', label: 'عربي عصري بصورة' }
+      ],
+      en: [
+        { value: 'en-classic-ats', label: 'English Classic ATS (No Photo)' },
+        { value: 'en-modern-photo', label: 'English Modern + Photo' }
+      ]
+    };
+
     const els = {
       modeManualBtn: document.getElementById('modeManualBtn'),
       modeGuidedBtn: document.getElementById('modeGuidedBtn'),
@@ -509,19 +525,32 @@
       nextStepBtn: document.getElementById('nextStepBtn'),
       skipStepBtn: document.getElementById('skipStepBtn'),
       speakQuestionBtn: document.getElementById('speakQuestionBtn'),
+      stopSpeakBtn: document.getElementById('stopSpeakBtn'),
       voiceInputBtn: document.getElementById('voiceInputBtn'),
+      voiceStatus: document.getElementById('voiceStatus'),
       loadSampleBtn: document.getElementById('loadSampleBtn'),
       resetBtn: document.getElementById('resetBtn')
     };
 
-    const guidedSteps = [
-      { key: 'fullName', q: 'ما اسمك الكامل الذي تود ظهوره في السيرة الذاتية؟' },
-      { key: 'targetRole', q: 'ما المسمى الوظيفي أو المجال الذي تستهدفه حالياً؟' },
-      { key: 'objective', q: 'اكتب هدفاً وظيفياً مختصراً يوضح ما تقدمه وما تطمح إليه.' },
-      { key: 'experience', q: 'ما خبراتك أو أعمالك التطوعية أو مشاريعك؟ (اكتب كل عنصر في سطر، أو اتركه فارغاً إن لم يوجد)' },
-      { key: 'education', q: 'ما مؤهلاتك الدراسية والجهة التعليمية وسنة التخرج؟ (سطر لكل مؤهل)' },
-      { key: 'skills', q: 'ما أبرز مهاراتك ودوراتك التي تدعم فرصتك في الوظيفة؟' }
-    ];
+    const guidedSteps = {
+      ar: [
+        { key: 'fullName', q: 'ما اسمك الكامل الذي تود ظهوره في السيرة الذاتية؟' },
+        { key: 'targetRole', q: 'ما المسمى الوظيفي أو المجال الذي تستهدفه حالياً؟' },
+        { key: 'objective', q: 'اكتب هدفاً وظيفياً مختصراً يوضح ما تقدمه وما تطمح إليه.' },
+        { key: 'experience', q: 'ما خبراتك أو أعمالك التطوعية أو مشاريعك؟ اكتب كل عنصر في سطر، أو اتركه فارغاً إن لم يوجد.' },
+        { key: 'education', q: 'ما مؤهلاتك الدراسية والجهة التعليمية وسنة التخرج؟ اكتب كل مؤهل في سطر.' },
+        { key: 'skills', q: 'ما أبرز مهاراتك العملية والتقنية التي تدعم فرصتك في الوظيفة؟' }
+      ],
+      en: [
+        { key: 'fullName', q: 'What is your full name for the resume?' },
+        { key: 'targetRole', q: 'What target job title or role are you aiming for?' },
+        { key: 'objective', q: 'Write a concise career objective highlighting your strengths and goals.' },
+        { key: 'experience', q: 'What experience, volunteering, or projects do you have? One per line, or leave blank.' },
+        { key: 'education', q: 'What is your education background, institution, and graduation year?' },
+        { key: 'skills', q: 'What are your key skills relevant to this role?' }
+      ]
+    };
+
     let currentStep = 0;
 
     function splitLines(text) {
@@ -538,6 +567,91 @@
       return state[lang];
     }
 
+    function populateTemplatesForLang(lang) {
+      const list = templatesByLang[lang] || templatesByLang.ar;
+      els.templateSelect.innerHTML = '';
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.textContent = item.label;
+        els.templateSelect.appendChild(opt);
+      });
+
+      const validValues = list.map(i => i.value);
+      if (!validValues.includes(state.template)) {
+        state.template = list[0].value;
+      }
+      els.templateSelect.value = state.template;
+    }
+
+    function pickBestVoice(lang) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      if (lang === 'en') {
+        return (
+          voices.find(v => /en-US|en-GB/i.test(v.lang) && /natural|neural|google|samantha|daniel/i.test(v.name)) ||
+          voices.find(v => /^en/i.test(v.lang)) ||
+          null
+        );
+      }
+
+      return (
+        voices.find(v => /^ar-SA/i.test(v.lang) && /natural|neural|google|majed|tarik|hamed|naayf/i.test(v.name)) ||
+        voices.find(v => /^ar-SA/i.test(v.lang)) ||
+        voices.find(v => /^ar/i.test(v.lang)) ||
+        null
+      );
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        els.voiceStatus.textContent = 'المتصفح الحالي لا يدعم ميزة النطق الصوتي.';
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const lang = state.lang === 'en' ? 'en' : 'ar';
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = pickBestVoice(lang);
+
+      utter.lang = lang === 'en' ? 'en-US' : 'ar-SA';
+      utter.rate = lang === 'ar' ? 0.92 : 0.98;
+      utter.pitch = 1.0;
+
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+        els.voiceStatus.textContent = `القراءة الصوتية عبر الصوت: ${voice.name} (${voice.lang})`;
+      } else {
+        els.voiceStatus.textContent = lang === 'ar'
+          ? 'يتم تشغيل القراءة العربية الافتراضية على جهازك.'
+          : 'Playing default English voice.';
+      }
+
+      utter.onend = () => {
+        els.voiceStatus.textContent = 'اكتملت قراءة السؤال.';
+      };
+
+      utter.onerror = () => {
+        els.voiceStatus.textContent = 'تعذر إكمال النطق الصوتي على هذا الجهاز؛ يمكنك قراءة السؤال مباشرة.';
+      };
+
+      setTimeout(() => {
+        window.speechSynthesis.speak(utter);
+      }, 60);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        const v = pickBestVoice(state.lang === 'en' ? 'en' : 'ar');
+        if (v) {
+          els.voiceStatus.textContent = `الصوت الجاهز للقراءة: ${v.name} (${v.lang})`;
+        }
+      };
+    }
+
     function renderListIfIncluded(ulEl, secEl, included, items) {
       ulEl.innerHTML = '';
       const hasItems = included && Array.isArray(items) && items.length > 0;
@@ -551,14 +665,16 @@
     }
 
     function syncAll() {
-      const isEn = state.lang === 'en';
+      const lang = state.lang === 'en' ? 'en' : 'ar';
+      const isEn = lang === 'en';
+
       document.documentElement.lang = isEn ? 'en' : 'ar';
       document.documentElement.dir = isEn ? 'ltr' : 'rtl';
       els.cvPreview.dir = isEn ? 'ltr' : 'rtl';
 
-      els.langSelect.value = state.lang;
+      els.langSelect.value = lang;
       els.densitySelect.value = state.density || 'comfortable';
-      els.templateSelect.value = state.template || 'ar-classic-ats';
+      populateTemplatesForLang(lang);
 
       const supportsPhoto = MasarStore.templateHasPhoto(state.template);
       els.photoBox.classList.toggle('visible', supportsPhoto);
@@ -617,9 +733,16 @@
     }
 
     function saveFromManual() {
+      const prevLang = state.lang;
       state.lang = els.langSelect.value;
       state.density = els.densitySelect.value;
-      state.template = els.templateSelect.value;
+
+      if (prevLang !== state.lang) {
+        populateTemplatesForLang(state.lang);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } else {
+        state.template = els.templateSelect.value;
+      }
 
       state.sections = {
         objective: els.incObjective.checked,
@@ -646,9 +769,15 @@
     }
 
     function renderGuidedStep() {
-      const step = guidedSteps[currentStep];
+      const lang = state.lang === 'en' ? 'en' : 'ar';
+      const steps = guidedSteps[lang];
+      if (currentStep >= steps.length) currentStep = steps.length - 1;
+
+      const step = steps[currentStep];
       const p = getActiveProfile();
-      els.guidedStepBadge.textContent = `سؤال ${currentStep + 1} من ${guidedSteps.length}`;
+      els.guidedStepBadge.textContent = lang === 'en'
+        ? `Question ${currentStep + 1} of ${steps.length}`
+        : `سؤال ${currentStep + 1} من ${steps.length}`;
       els.guidedQuestionText.textContent = step.q;
 
       if (step.key === 'experience' || step.key === 'education') {
@@ -661,16 +790,16 @@
     }
 
     function applyGuidedAnswer(moveNext) {
-      const step = guidedSteps[currentStep];
+      const lang = state.lang === 'en' ? 'en' : 'ar';
+      const steps = guidedSteps[lang];
+      const step = steps[currentStep];
       const p = getActiveProfile();
       const val = els.guidedAnswerInput.value.trim();
 
       if (step.key === 'experience' || step.key === 'education') {
         p[step.key] = splitLines(val);
-        if (step.key === 'experience' && p.experience.length === 0) {
-          state.sections.experience = false;
-        } else if (step.key === 'experience' && p.experience.length > 0) {
-          state.sections.experience = true;
+        if (step.key === 'experience') {
+          state.sections.experience = p.experience.length > 0;
         }
       } else if (step.key === 'skills') {
         p.skills = splitSkills(val);
@@ -679,13 +808,14 @@
       }
 
       MasarStore.save(state);
-      if (moveNext && currentStep < guidedSteps.length - 1) {
+      if (moveNext && currentStep < steps.length - 1) {
         currentStep++;
       }
       syncAll();
     }
 
     els.modeManualBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       els.modeManualBtn.classList.add('active');
       els.modeGuidedBtn.classList.remove('active');
       els.manualPanel.style.display = 'block';
@@ -714,26 +844,35 @@
     });
 
     els.speakQuestionBtn.addEventListener('click', () => {
+      speakText(els.guidedQuestionText.textContent);
+    });
+
+    els.stopSpeakBtn.addEventListener('click', () => {
       if ('speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(els.guidedQuestionText.textContent);
-        utter.lang = state.lang === 'en' ? 'en-US' : 'ar-SA';
-        window.speechSynthesis.speak(utter);
+        window.speechSynthesis.cancel();
+        els.voiceStatus.textContent = 'تم إيقاف القراءة الصوتية.';
       }
     });
 
     els.voiceInputBtn.addEventListener('click', () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        alert('المتصفح الحالي لا يدعم الإدخال الصوتي المباشر.');
+        els.voiceStatus.textContent = 'المتصفح الحالي لا يدعم الإدخال الصوتي المباشر.';
         return;
       }
       const rec = new SR();
       rec.lang = state.lang === 'en' ? 'en-US' : 'ar-SA';
+      rec.interimResults = false;
+      els.voiceStatus.textContent = 'جاري الاستماع... تحدث الآن.';
       rec.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
         els.guidedAnswerInput.value = els.guidedAnswerInput.value
           ? `${els.guidedAnswerInput.value} ${transcript}`
           : transcript;
+        els.voiceStatus.textContent = 'تمت إضافة النص المسموع.';
+      };
+      rec.onerror = () => {
+        els.voiceStatus.textContent = 'تعذر التقاط الصوت أو لم يُمنح الإذن للميكروفون.';
       };
       rec.start();
     });
@@ -793,6 +932,7 @@
     });
 
     els.resetBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       state = MasarStore.reset();
       state.sections = { objective: true, experience: true, education: true, skills: true, courses: true };
       currentStep = 0;
