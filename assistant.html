@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المساعد الذكي والإرشاد | مسار CV</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .assistant-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .assistant-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .quick-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .q-btn {
+      text-align: right;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .q-btn:hover {
+      border-color: var(--accent);
+      background: #f0f9ff;
+      color: var(--accent-hover);
+    }
+    .answer-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .status-banner {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">مسار <span>CV</span></a>
+    <nav class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="builder.html">تصميم السيرة</a>
+      <a href="ats.html">فحص ATS</a>
+      <a href="directory.html">الجهات والإرسال</a>
+      <a href="assistant.html" class="active">المساعد الذكي</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="assistant-layout">
+      <section class="card">
+        <h2>في إيش تحتاج أساعدك؟</h2>
+        <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 14px;">اختر أحد المواضيع التالية للحصول على توجيه عملي مختصر:</p>
+
+        <div class="quick-btns">
+          <button type="button" class="q-btn" data-topic="design">1. كيف أصمم سيرة ذاتية متوافقة مع ATS في صفحة واحدة؟</button>
+          <button type="button" class="q-btn" data-topic="ats">2. كيف أرفع نسبة التطابق في فحص ATS؟</button>
+          <button type="button" class="q-btn" data-topic="directory">3. ما الطريقة الصحيحة للإرسال للجهات دون حظر البريد؟</button>
+          <button type="button" class="q-btn" data-topic="pdf">4. كيف أحفظ السيرة بصيغة PDF نظيفة من المتصفح؟</button>
+        </div>
+
+        <div class="answer-box" id="answerBox">
+          اختر أي سؤال من القائمة أعلاه لعرض الخطوات العملية مباشرة.
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>حالة سيرتك ومولّد الهدف الوظيفي</h2>
+
+        <div class="status-banner" id="profileStatus">
+          جاري فحص حالة البيانات المحفوظة...
+        </div>
+
+        <div class="field">
+          <label for="genLang">لغة الهدف الوظيفي</label>
+          <select id="genLang">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="genRole">المسمى الوظيفي أو التخصص</label>
+          <input type="text" id="genRole" placeholder="مثال: أخصائي رياضيات / مدرب" />
+        </div>
+
+        <div class="field">
+          <label for="genStrength">أبرز نقطة قوة أو خبرة</label>
+          <input type="text" id="genStrength" placeholder="مثال: خبرة في التدريب الأكاديمي وتحليل البيانات" />
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generateObjBtn">توليد هدف وظيفي مقترح</button>
+
+        <div class="field" style="margin-top: 12px;">
+          <label for="generatedObj">الهدف الوظيفي المقترح</label>
+          <textarea id="generatedObj" rows="4" readonly></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn" id="copyObjBtn">نسخ النص</button>
+          <button type="button" class="btn btn-primary" id="applyToCvBtn">اعتماده في سيرتي المحفوظة</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script>
+    const state = MasarStore.get();
+    const activeLang = state.lang === 'en' ? 'en' : 'ar';
+    const profile = state[activeLang] || {};
+
+    const answers = {
+      design: `<strong>تصميم سيرة متوافقة مع ATS في صفحة واحدة:</strong><br>
+      • اختر نموذج <em>عربي رسمي ATS</em> أو <em>English Classic ATS</em> بدون صورة شخصية إلا إذا طلبت الجهة ذلك.<br>
+      • فعّل خيار الكثافة <strong>مضغوط (مناسب لصفحة واحدة)</strong> في صفحة تصميم السيرة.<br>
+      • ركّز على أفعال الإنجاز والنتائج الرقمية الواضحة في الخبرات والمشاريع.`,
+
+      ats: `<strong>رفع نسبة التطابق في فحص ATS:</strong><br>
+      • انسخ الكلمات المفتاحية الأساسية من إعلان الوظيفة وأدرجها بصدق ضمن قسم المهارات والخبرات.<br>
+      • تأكد من وضوح البريد الإلكتروني ورقم الجوال في أعلى السيرة.<br>
+      • تجنب الجداول المعقدة أو النصوص داخل الصور لأن أنظمة الفرز الآلي لا تقرأها بدقة.`,
+
+      directory: `<strong>الطريقة الآمنة للإرسال للجهات:</strong><br>
+      • للجهات الحكومية والشركات الكبرى، قدّم أولاً عبر بوابة التوظيف الرسمية أو منصة <strong>جدارات</strong>.<br>
+      • عند الإرسال عبر البريد، لا ترسل لأكثر من 10–15 جهة في الرسالة الواحدة، واجعل عنوان الرسالة محدداً باسمك وتخصصك، ولا تنسَ إرفاق ملف PDF.`,
+
+      pdf: `<strong>حفظ السيرة بصيغة PDF نظيفة:</strong><br>
+      • في صفحة تصميم السيرة اضغط زر <strong>تحميل / طباعة PDF</strong>.<br>
+      • من نافذة الطباعة اختر الوجهة <strong>Save as PDF / حفظ بتنسيق PDF</strong>.<br>
+      • ألغِ خيار <em>Headers and footers</em> (الرؤوس والتذييلات) ليظهر الملف نظيفاً تماماً.`
+    };
+
+    const answerBox = document.getElementById('answerBox');
+    document.querySelectorAll('.q-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        answerBox.innerHTML = answers[btn.dataset.topic] || '';
+      });
+    });
+
+    const profileStatus = document.getElementById('profileStatus');
+    if (profile.fullName && profile.targetRole) {
+      profileStatus.innerHTML = `مرحباً <strong>${profile.fullName}</strong> — بياناتك محفوظة للمسمى <strong>${profile.targetRole}</strong>. يمكنك فحصها في <a href="ats.html">صفحة ATS</a> أو التوجه إلى <a href="directory.html">دليل الجهات</a>.`;
+    } else {
+      profileStatus.innerHTML = `لم تُستكمل بيانات السيرة الذاتية بعد. ابدأ من <a href="builder.html">صفحة تصميم السيرة</a> لإدخال بياناتك وحفظها تلقائياً.`;
+    }
+
+    const genLang = document.getElementById('genLang');
+    const genRole = document.getElementById('genRole');
+    const genStrength = document.getElementById('genStrength');
+    const generatedObj = document.getElementById('generatedObj');
+
+    genLang.value = activeLang;
+    genRole.value = profile.targetRole || '';
+
+    document.getElementById('generateObjBtn').addEventListener('click', () => {
+      const role = genRole.value.trim() || (genLang.value === 'en' ? 'Specialist' : 'أخصائي');
+      const strength = genStrength.value.trim() || (genLang.value === 'en' ? 'analytical thinking and operational organization' : 'التحليل الدقيق وتنظيم العمل');
+
+      if (genLang.value === 'en') {
+        generatedObj.value = `Results-driven ${role} with strong background in ${strength}, seeking to contribute measurable value, accuracy, and continuous improvement within a dynamic organization.`;
+      } else {
+        generatedObj.value = `أخصائي طموح في مجال ${role} أمتلك كفاءة عالية في ${strength}، أسعى للإسهام في رفع جودة الأداء وتحقيق نتائج ملموسة ضمن بيئة عمل احترافية.`;
+      }
+    });
+
+    document.getElementById('copyObjBtn').addEventListener('click', () => {
+      if (!generatedObj.value) return;
+      navigator.clipboard.writeText(generatedObj.value);
+      alert('تم نسخ الهدف الوظيفي.');
+    });
+
+    document.getElementById('applyToCvBtn').addEventListener('click', () => {
+      if (!generatedObj.value) {
+        alert('ولّد الهدف الوظيفي أولاً.');
+        return;
+      }
+      const targetLang = genLang.value === 'en' ? 'en' : 'ar';
+      if (!state[targetLang]) state[targetLang] = structuredClone(defaultCVData[targetLang]);
+      state[targetLang].objective = generatedObj.value.trim();
+      if (genRole.value.trim()) state[targetLang].targetRole = genRole.value.trim();
+      state.lang = targetLang;
+      MasarStore.save(state);
+      alert('تم حفظ الهدف الوظيفي في سيرتك الذاتية بنجاح.');
+    });
+  </script>
+</body>
+</html>
