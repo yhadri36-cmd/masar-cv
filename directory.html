@@ -12,6 +12,7 @@
       border-radius: var(--radius);
       padding: 22px;
       margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
     }
     .card h2 {
       font-size: 1.15rem;
@@ -19,10 +20,27 @@
       margin-bottom: 14px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
+      font-weight: 800;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .stats-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--primary);
     }
     .filters-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -42,7 +60,7 @@
       width: 100%;
       padding: 9px 12px;
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 0.9rem;
       color: var(--text);
       background: #fff;
@@ -62,7 +80,7 @@
       background: var(--surface);
       color: var(--text);
       padding: 8px 14px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 0.86rem;
       cursor: pointer;
@@ -105,17 +123,17 @@
     }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.76rem;
-      font-weight: 700;
-      background: #e0f2fe;
+      font-weight: 800;
+      background: #ecfeff;
       color: var(--accent-hover);
     }
     .note {
       font-size: 0.82rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -135,6 +153,12 @@
   <main class="container">
     <section class="card">
       <h2>فرز الجهات الرسمية في المملكة العربية السعودية</h2>
+
+      <div class="stats-bar">
+        <span class="stats-pill" id="totalCountPill">إجمالي الجهات: 0</span>
+        <span class="stats-pill" id="filteredCountPill">المعروض حالياً: 0</span>
+        <span class="stats-pill" id="selectedCountPill">المحدد: 0</span>
+      </div>
 
       <div class="filters-grid">
         <div class="field">
@@ -180,7 +204,7 @@
 
         <div class="field">
           <label for="searchInput">بحث بالجهة أو التخصص</label>
-          <input type="text" id="searchInput" placeholder="مثال: رياضيات، تدريب، تقنية، جازان..." />
+          <input type="text" id="searchInput" placeholder="رياضيات، تدريب، تقنية، جازان، بنوك..." />
         </div>
       </div>
 
@@ -210,7 +234,7 @@
       </div>
 
       <p class="note">
-        * يعتمد التقديم الرسمي في المملكة غالباً على بوابات التوظيف أو المنصة الوطنية الموحدة (جدارات). عند استخدام الإرسال الجماعي عبر البريد يُنصح بتحديد عدد محدود من العناوين في كل مرة وإرفاق ملف السيرة PDF يدوياً.
+        * تشمل القائمة جهات حكومية وهيئات وجامعات وشركات كبرى في المملكة. عند إرسال رسائل عبر البريد يفضّل اختيار مجموعة محدودة في كل مرة وإرفاق ملف PDF يدوياً.
       </p>
     </section>
 
@@ -258,289 +282,8 @@
   <script src="assets/js/storage.js"></script>
   <script>
     const officialEntities = [
-      {
-        id: 'jadarat',
-        name: 'المنصة الوطنية الموحدة للتوظيف (جدارات)',
-        type: 'حكومي',
-        sector: 'حكومي عام وهيئات',
-        region: 'جميع المناطق (13 منطقة)',
-        roles: 'جميع التخصصات الحكومية والقطاع الخاص المعتمد',
-        email: '',
-        url: 'https://jadarat.sa/'
-      },
-      {
-        id: 'tvtc',
-        name: 'المؤسسة العامة للتدريب التقني والمهني',
-        type: 'حكومي',
-        sector: 'التعليم والتدريب',
-        region: 'جميع المناطق (13 منطقة)',
-        roles: 'مدربون، رياضيات، حاسب، هندسة، إداري، أنشطة تدريبية',
-        email: '',
-        url: 'https://tvtc.gov.sa/ar/About/Pages/Job.aspx'
-      },
-      {
-        id: 'coe',
-        name: 'شركة كليات التميز',
-        type: 'شركات',
-        sector: 'التعليم والتدريب',
-        region: 'جميع المناطق (13 منطقة)',
-        roles: 'تدريب تقني ومهني، رياضيات، علوم، إدارة كليات، إرشاد',
-        email: '',
-        url: 'https://careers.coe.com.sa/ar/'
-      },
-      {
-        id: 'tatweer',
-        name: 'شركة تطوير للخدمات التعليمية',
-        type: 'شركات',
-        sector: 'التعليم والتدريب',
-        region: 'منطقة الرياض',
-        roles: 'معلمون، تطوير مناهج، إشراف تربوي، تقنيات التعليم',
-        email: 'Careers@Tatweer.sa',
-        url: 'https://www.tatweer.sa/en/join-us/'
-      },
-      {
-        id: 'hrdf',
-        name: 'صندوق تنمية الموارد البشرية (هدف)',
-        type: 'حكومي',
-        sector: 'المالية والخدمات',
-        region: 'جميع المناطق (13 منطقة)',
-        roles: 'توظيف، تمكين، تحليل سوق العمل، برامج تدريبية',
-        email: 'Care@hrdf.org.sa',
-        url: 'https://www.hrdf.org.sa/'
-      },
-      {
-        id: 'jazan-u',
-        name: 'جامعة جازان',
-        type: 'حكومي',
-        sector: 'التعليم والتدريب',
-        region: 'منطقة جازان',
-        roles: 'معيدون، محاضرون، متعاونون، رياضيات، علوم، إداري',
-        email: '',
-        url: 'https://www.jazanu.edu.sa/'
-      },
-      {
-        id: 'aramco',
-        name: 'أرامكو السعودية',
-        type: 'شركات',
-        sector: 'الطاقة والصناعة',
-        region: 'المنطقة الشرقية',
-        roles: 'هندسة، رياضيات، تحليل بيانات، مالية، عمليات',
-        email: '',
-        url: 'https://www.aramco.com/ar/careers'
-      },
-      {
-        id: 'sabic',
-        name: 'سابك (SABIC)',
-        type: 'شركات',
-        sector: 'الطاقة والصناعة',
-        region: 'منطقة الرياض',
-        roles: 'هندسة، كيمياء، رياضيات تطبيقية، سلاسل إمداد، تقنية',
-        email: '',
-        url: 'https://www.sabic.com/ar/careers'
-      },
-      {
-        id: 'stc',
-        name: 'مجموعة stc',
-        type: 'شركات',
-        sector: 'التقنية والبيانات',
-        region: 'منطقة الرياض',
-        roles: 'علوم بيانات، ذكاء اصطناعي، هندسة برمجيات، أمن سيبراني',
-        email: '',
-        url: 'https://www.stc.com.sa/content/stc/sa/ar/about-stc/careers.html'
-      },
-      {
-        id: 'maaden',
-        name: 'شركة التعدين العربية السعودية (معادن)',
-        type: 'شركات',
-        sector: 'الطاقة والصناعة',
-        region: 'منطقة الرياض',
-        roles: 'تعدين، هندسة، جيولوجيا، تحليل بيانات، سلامة مهنية',
-        email: '',
-        url: 'https://www.maaden.com.sa/ar/careers'
-      }
-    ];
-
-    const CUSTOM_ENTITIES_KEY = 'masar_custom_entities_v1';
-    function getCustomEntities() {
-      try {
-        return JSON.parse(localStorage.getItem(CUSTOM_ENTITIES_KEY) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-    function saveCustomEntities(list) {
-      localStorage.setItem(CUSTOM_ENTITIES_KEY, JSON.stringify(list));
-    }
-
-    const cvState = MasarStore.get();
-    const activeProfile = cvState[cvState.lang === 'en' ? 'en' : 'ar'] || {};
-
-    const regionFilter = document.getElementById('regionFilter');
-    const typeFilter = document.getElementById('typeFilter');
-    const sectorFilter = document.getElementById('sectorFilter');
-    const searchInput = document.getElementById('searchInput');
-    const entitiesBody = document.getElementById('entitiesBody');
-    const mailSubject = document.getElementById('mailSubject');
-    const mailBody = document.getElementById('mailBody');
-    const mailtoLink = document.getElementById('mailtoLink');
-
-    mailSubject.value = `طلب التقديم على فرصة وظيفية — ${activeProfile.fullName || 'باحث عن عمل'}${activeProfile.targetRole ? ' (' + activeProfile.targetRole + ')' : ''}`;
-    mailBody.value = `السلام عليكم ورحمة الله وبركاته،\n\nأرفق لكم سيرتي الذاتية للتقديم على الفرص المتاحة المناسبة لمؤهلاتي وخبراتي في مجال (${activeProfile.targetRole || 'تخصصي المهني'}).\n\nالاسم: ${activeProfile.fullName || ''}\nرقم الجوال: ${activeProfile.phone || ''}\nالبريد الإلكتروني: ${activeProfile.email || ''}\n\nوتفضلوا بقبول فائق الاحترام والتقدير.`;
-
-    function allEntities() {
-      return [...officialEntities, ...getCustomEntities()];
-    }
-
-    function filteredEntities() {
-      const reg = regionFilter.value;
-      const typ = typeFilter.value;
-      const sec = sectorFilter.value;
-      const q = searchInput.value.trim().toLowerCase();
-
-      return allEntities().filter(item => {
-        const matchRegion = !reg || item.region === reg || item.region.includes('جميع المناطق');
-        const matchType = !typ || item.type === typ;
-        const matchSector = !sec || item.sector === sec;
-        const matchQuery = !q ||
-          item.name.toLowerCase().includes(q) ||
-          item.roles.toLowerCase().includes(q) ||
-          item.region.toLowerCase().includes(q) ||
-          item.sector.toLowerCase().includes(q);
-        return matchRegion && matchType && matchSector && matchQuery;
-      });
-    }
-
-    function renderTable() {
-      const list = filteredEntities();
-      entitiesBody.innerHTML = '';
-
-      list.forEach(item => {
-        const tr = document.createElement('tr');
-        const emailCell = item.email
-          ? `<div><a href="mailto:${item.email}">${item.email}</a></div>`
-          : `<span style="color: var(--muted); font-size: 0.8rem;">عبر البوابة الرسمية</span>`;
-        const portalLink = item.url
-          ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="btn" style="padding: 4px 10px; font-size: 0.78rem; margin-top: 4px;">بوابة التقديم</a>`
-          : '';
-
-        tr.innerHTML = `
-          <td><input type="checkbox" class="row-check" data-email="${item.email || ''}" data-name="${item.name}" /></td>
-          <td><strong>${item.name}</strong></td>
-          <td><span class="badge">${item.type}</span></td>
-          <td>${item.sector}</td>
-          <td>${item.region}</td>
-          <td>${item.roles}</td>
-          <td>${emailCell}${portalLink}</td>
-        `;
-        entitiesBody.appendChild(tr);
-      });
-    }
-
-    function getSelectedEmails() {
-      return [...document.querySelectorAll('.row-check:checked')]
-        .map(cb => cb.dataset.email)
-        .filter(Boolean);
-    }
-
-    function prepareMail() {
-      const emails = getSelectedEmails();
-      const subject = encodeURIComponent(mailSubject.value);
-      const body = encodeURIComponent(mailBody.value);
-      const bccParam = emails.length ? `?bcc=${encodeURIComponent(emails.join(','))}&subject=${subject}&body=${body}` : `?subject=${subject}&body=${body}`;
-      mailtoLink.href = `mailto:${bccParam}`;
-      alert(emails.length
-        ? `تم تجهيز الرسالة مع ${emails.length} بريد رسمي محدد. اضغط على "فتح في برنامج البريد" ثم أرفق ملف PDF يدوياً.`
-        : `تم تجهيز نص الرسالة. بعض الجهات تعتمد على بوابات التقديم الرسمية المرفقة في الجدول، ويمكنك نسخ الإيميلات المتوفرة أو إضافتها يدوياً.`
-      );
-    }
-
-    document.getElementById('selectAllBtn').addEventListener('click', () => {
-      document.querySelectorAll('.row-check').forEach(cb => cb.checked = true);
-    });
-
-    document.getElementById('clearAllBtn').addEventListener('click', () => {
-      document.querySelectorAll('.row-check').forEach(cb => cb.checked = false);
-    });
-
-    document.getElementById('prepareMailBtn').addEventListener('click', prepareMail);
-    mailtoLink.addEventListener('click', (e) => {
-      if (mailtoLink.getAttribute('href') === '#') {
-        e.preventDefault();
-        prepareMail();
-      }
-    });
-
-    document.getElementById('copyBodyBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(mailBody.value);
-      alert('تم نسخ نص الرسالة.');
-    });
-
-    document.getElementById('copyEmailsBtn').addEventListener('click', () => {
-      const emails = getSelectedEmails();
-      if (!emails.length) {
-        alert('اختر جهة واحدة على الأقل لها بريد إلكتروني مسجل.');
-        return;
-      }
-      navigator.clipboard.writeText(emails.join(', '));
-      alert('تم نسخ عناوين البريد المحددة.');
-    });
-
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const rows = filteredEntities();
-      const csvLines = [
-        ['الجهة', 'النوع', 'القطاع', 'المنطقة', 'التخصصات', 'البريد الإلكتروني', 'الرابط'].join(','),
-        ...rows.map(r => [r.name, r.type, r.sector, r.region, r.roles, r.email || '', r.url || '']
-          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
-      ];
-      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'masar-cv-entities.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      regionFilter.value = '';
-      typeFilter.value = '';
-      sectorFilter.value = '';
-      searchInput.value = '';
-      renderTable();
-    });
-
-    document.getElementById('addCustomBtn').addEventListener('click', () => {
-      const name = document.getElementById('customName').value.trim();
-      const email = document.getElementById('customEmail').value.trim();
-      const region = document.getElementById('customRegion').value.trim() || 'منطقة جازان';
-      const roles = document.getElementById('customRoles').value.trim() || 'تخصصات عامة';
-      if (!name) {
-        alert('أدخل اسم الجهة أولاً.');
-        return;
-      }
-      const list = getCustomEntities();
-      list.push({
-        id: 'custom-' + Date.now(),
-        name,
-        type: 'شركات',
-        sector: 'المالية والخدمات',
-        region,
-        roles,
-        email,
-        url: ''
-      });
-      saveCustomEntities(list);
-      document.getElementById('customName').value = '';
-      document.getElementById('customEmail').value = '';
-      renderTable();
-    });
-
-    [regionFilter, typeFilter, sectorFilter, searchInput].forEach(el => {
-      el.addEventListener('input', renderTable);
-      el.addEventListener('change', renderTable);
-    });
-
-    renderTable();
-  </script>
-</body>
-</html>
+      { id: 'jadarat', name: 'المنصة الوطنية الموحدة للتوظيف (جدارات)', type: 'حكومي', sector: 'حكومي عام وهيئات', region: 'جميع المناطق (13 منطقة)', roles: 'جميع التخصصات الحكومية والقطاع الخاص المعتمد', email: '', url: 'https://jadarat.sa/' },
+      { id: 'moe', name: 'وزارة التعليم', type: 'حكومي', sector: 'التعليم والتدريب', region: 'جميع المناطق (13 منطقة)', roles: 'تعليم عام، رياضيات، علوم، إشراف، شؤون طلابية', email: '', url: 'https://www.moe.gov.sa/' },
+      { id: 'tvtc', name: 'المؤسسة العامة للتدريب التقني والمهني', type: 'حكومي', sector: 'التعليم والتدريب', region: 'جميع المناطق (13 منطقة)', roles: 'مدربون، رياضيات، حاسب، هندسة، إداري، أنشطة تدريبية', email: '', url: 'https://tvtc.gov.sa/ar/About/Pages/Job.aspx' },
+      { id: 'coe', name: 'شركة كليات التميز', type: 'شركات', sector: 'التعليم والتدريب', region: 'جميع المناطق (13 منطقة)', roles: 'تدريب تقني ومهني، رياضيات، علوم، إدارة كليات، إرشاد', email: '', url: 'https://careers.coe.com.sa/ar/' },
+      { id: 'tatweer', name: 'شركة تطوير للخدمات التعليمية', type: 'شركات', sector: 'التعليم والتدريب', region: 'منطقة الرياض', roles
