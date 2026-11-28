@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>فحص واختبار السيرة ATS | مسار CV</title>
   <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     .ats-grid {
       display: grid;
@@ -23,6 +24,7 @@
       border-radius: var(--radius);
       padding: 22px;
       margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
     }
     .card h2 {
       font-size: 1.15rem;
@@ -30,6 +32,7 @@
       margin-bottom: 14px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
+      font-weight: 800;
     }
     .field {
       display: flex;
@@ -48,13 +51,13 @@
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 0.92rem;
       color: var(--text);
       background: #fff;
     }
     .field textarea {
-      min-height: 150px;
+      min-height: 140px;
       resize: vertical;
     }
     .btn {
@@ -62,7 +65,7 @@
       background: var(--surface);
       color: var(--text);
       padding: 10px 16px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
@@ -79,8 +82,8 @@
       text-align: center;
       padding: 20px;
       border-radius: 12px;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
       margin-bottom: 16px;
     }
     .score-number {
@@ -169,26 +172,29 @@
           <label for="sourceSelect">مصدر السيرة الذاتية</label>
           <select id="sourceSelect">
             <option value="stored">السيرة المحفوظة في مسار CV</option>
-            <option value="custom">إدخال نص السيرة أو ملف نصي (.txt)</option>
+            <option value="pdf">ملف PDF (.pdf)</option>
+            <option value="txt">ملف نصي (.txt) أو لصق نص مباشر</option>
           </select>
         </div>
 
         <div class="field">
           <label for="targetRoleInput">المسمى الوظيفي المستهدف</label>
-          <input type="text" id="targetRoleInput" placeholder="مثال: أخصائي رياضيات، مدرب، مهندس بيانات، محاسب" />
+          <input type="text" id="targetRoleInput" placeholder="مثال: محاسب مالي، محلل بيانات، أخصائي موارد بشرية" />
         </div>
 
-        <div class="field" id="customBox" style="display: none;">
-          <label for="txtFileInput">رفع ملف نصي (.txt) أو لصق محتوى السيرة أدناه</label>
+        <div class="field" id="pdfBox" style="display: none;">
+          <label for="pdfFileInput">اختر ملف السيرة بصيغة PDF</label>
+          <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" />
+          <div class="notice" id="pdfExtractStatus">ارفع ملف PDF لاستخراج نصوصه وفحص توافقه مع ATS.</div>
+        </div>
+
+        <div class="field" id="textBox" style="display: none;">
+          <label for="txtFileInput">رفع ملف نصي (.txt) أو لصق النص مباشرة</label>
           <input type="file" id="txtFileInput" accept=".txt,text/plain" style="margin-bottom: 8px;" />
-          <textarea id="customCvText" placeholder="الصق نص سيرتك الذاتية هنا (الهدف، التعليم، الخبرات، المهارات)..."></textarea>
+          <textarea id="customCvText" placeholder="الصق نص السيرة الذاتية هنا أو راجع النص المستخرج من ملف PDF..."></textarea>
         </div>
 
         <button type="button" class="btn btn-primary" id="runScanBtn">تشغيل فحص ATS الآن</button>
-
-        <div class="notice">
-          <strong>شفافية الفحص:</strong> يقيس هذا الفحص وضوح الأقسام، بيانات التواصل، والكلمات المفتاحية المرتبطة بالمسمى الوظيفي. أما ملفات <code>PDF</code> والصور الممسوحة ضوئياً فتحتاج إلى استخراج نصها أو لصق محتواها لضمان دقة قراءة النصوص.
-        </div>
       </section>
 
       <aside class="card">
@@ -211,10 +217,17 @@
 
   <script src="assets/js/storage.js"></script>
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const state = MasarStore.get();
     const sourceSelect = document.getElementById('sourceSelect');
     const targetRoleInput = document.getElementById('targetRoleInput');
-    const customBox = document.getElementById('customBox');
+    const pdfBox = document.getElementById('pdfBox');
+    const textBox = document.getElementById('textBox');
+    const pdfFileInput = document.getElementById('pdfFileInput');
+    const pdfExtractStatus = document.getElementById('pdfExtractStatus');
     const txtFileInput = document.getElementById('txtFileInput');
     const customCvText = document.getElementById('customCvText');
     const runScanBtn = document.getElementById('runScanBtn');
@@ -238,11 +251,13 @@
         ...(profile.education || []),
         ...(profile.experience || []),
         ...(profile.skills || []),
-        ...(profile.courses || [])
+        ...(profile.courses || []),
+        ...(profile.achievements || []),
+        ...(profile.languages || [])
       ].filter(Boolean).join('\n');
     }
 
-    function extractTargetKeywords(roleText, cvText) {
+    function extractTargetKeywords(roleText) {
       const cleanRole = (roleText || '').toLowerCase();
       const words = cleanRole
         .replace(/[^\u0600-\u06FFa-z0-9\s]/gi, ' ')
@@ -250,7 +265,7 @@
         .filter(w => w.length >= 2 && !['في', 'من', 'على', 'و', 'او', 'أو', 'the', 'and', 'for', 'of', 'in'].includes(w));
 
       const unique = [...new Set(words)];
-      if (unique.length === 0) {
+      if (!unique.length) {
         return activeLang === 'en'
           ? ['experience', 'education', 'skills', 'communication']
           : ['الخبرة', 'التعليم', 'المهارات', 'التحليل', 'التواصل'];
@@ -272,7 +287,7 @@
         score += 20;
         checks.push({ ok: true, msg: 'بيانات التواصل (البريد الإلكتروني ورقم الجوال) واضحة ومقروءة.' });
       } else {
-        checks.push({ ok: false, msg: 'تأكد من تضمين بريد إلكتروني ورقم جوال واضحين في أعلى السيرة.' });
+        checks.push({ ok: false, msg: 'تأكد من تضمين بريد إلكتروني ورقم جوال واضحين.' });
       }
 
       const hasEducation = /تعليم|بكالوريوس|ماجستير|دبلوم|جامعة|كلية|education|bachelor|master|degree/i.test(normalized);
@@ -280,26 +295,26 @@
         score += 20;
         checks.push({ ok: true, msg: 'تم رصد مؤشرات القسم التعليمي والمؤهلات.' });
       } else {
-        checks.push({ ok: false, msg: 'أضف تفاصيل المؤهل العلمي والتخصص والجهة التعليمية بوضوح.' });
+        checks.push({ ok: false, msg: 'أضف تفاصيل المؤهل العلمي والتخصص والجهة التعليمية.' });
       }
 
-      const hasExperience = /خبرة|خبرات|عمل|مدرب|أخصائي|مطور|مشروع|experience|worked|engineer|manager/i.test(normalized);
+      const hasExperience = /خبرة|خبرات|عمل|تطوع|مبادرة|مشروع|experience|worked|volunteer|project|analyst|accountant/i.test(normalized);
       if (hasExperience) {
         score += 20;
-        checks.push({ ok: true, msg: 'تم رصد محتوى متعلق بالخبرات العملية أو المشاريع.' });
+        checks.push({ ok: true, msg: 'تم رصد محتوى متعلق بالخبرات العملية أو التطوع أو المشاريع.' });
       } else {
-        checks.push({ ok: false, msg: 'أضف الخبرات العملية أو المشاريع التطبيقية وأبرز مسؤولياتك ونتائجك.' });
+        checks.push({ ok: false, msg: 'أضف الخبرات العملية أو التطوع أو المشاريع لتعزيز قوة السيرة.' });
       }
 
-      const hasSkills = /مهارات|مهارة|skills|excel|python|analysis|تحليل|تنظيم/i.test(normalized) || (profile.skills && profile.skills.length >= 3);
+      const hasSkills = /مهارات|مهارة|skills|analysis|budget|تحليل|إدارة|تنظيم/i.test(normalized) || (profile.skills && profile.skills.length >= 2);
       if (hasSkills) {
         score += 15;
         checks.push({ ok: true, msg: 'قسم المهارات متوفر ويدعم مطابقة الكلمات المفتاحية.' });
       } else {
-        checks.push({ ok: false, msg: 'أضف قائمة واضحة بالمهارات الفنية والعملية المرتبطة بالوظيفة.' });
+        checks.push({ ok: false, msg: 'أضف قائمة واضحة بالمهارات المرتبطة بالوظيفة.' });
       }
 
-      const keywords = extractTargetKeywords(role, normalized);
+      const keywords = extractTargetKeywords(role);
       let matchedCount = 0;
       keywordsChips.innerHTML = '';
 
@@ -313,24 +328,23 @@
       });
 
       const kwRatio = keywords.length ? matchedCount / keywords.length : 0;
-      const kwPoints = Math.round(kwRatio * 25);
-      score += kwPoints;
+      score += Math.round(kwRatio * 25);
 
       if (!role) {
-        checks.push({ ok: false, msg: 'حدد المسمى الوظيفي المستهدف للحصول على مقارنة أدق للكلمات المفتاحية.' });
+        checks.push({ ok: false, msg: 'أدخل المسمى الوظيفي المستهدف لقياس التطابق بدقة.' });
       } else if (kwRatio >= 0.6) {
-        checks.push({ ok: true, msg: `تطابق جيد (${matchedCount} من ${keywords.length}) مع كلمات المسمى الوظيفي المستهدف.` });
+        checks.push({ ok: true, msg: `تطابق جيد (${matchedCount} من ${keywords.length}) مع كلمات المسمى الوظيفي.` });
       } else {
-        checks.push({ ok: false, msg: `تطابق الكلمات المفتاحية (${matchedCount} من ${keywords.length}) منخفض؛ أضف مصطلحات أدق من الوصف الوظيفي.` });
+        checks.push({ ok: false, msg: `تطابق الكلمات المفتاحية (${matchedCount} من ${keywords.length}) منخفض؛ أضف كلمات أدق من الوصف الوظيفي.` });
       }
 
       score = Math.min(100, score);
       scoreValue.textContent = `${score}%`;
 
       if (score >= 80) {
-        scoreSummary.textContent = 'جاهزية قوية — السيرة منظمة ومتوافقة بشكل جيد مع معايير القراءة الآلية.';
+        scoreSummary.textContent = 'جاهزية قوية — السيرة منظمة وواضحة للأنظمة الآلية.';
       } else if (score >= 50) {
-        scoreSummary.textContent = 'جاهزية متوسطة — تحسين بعض الكلمات المفتاحية وتفاصيل الخبرات سيرفع فرص القبول.';
+        scoreSummary.textContent = 'جاهزية متوسطة — تحسين الكلمات المفتاحية وتفاصيل الخبرات سيرفع التقييم.';
       } else {
         scoreSummary.textContent = 'تحتاج تحسيناً — يُنصح بإكمال البيانات الأساسية وإضافة كلمات مرتبطة بالوظيفة.';
       }
@@ -345,8 +359,40 @@
     }
 
     sourceSelect.addEventListener('change', () => {
-      customBox.style.display = sourceSelect.value === 'custom' ? 'block' : 'none';
+      const mode = sourceSelect.value;
+      pdfBox.style.display = mode === 'pdf' ? 'block' : 'none';
+      textBox.style.display = (mode === 'txt' || mode === 'pdf') ? 'block' : 'none';
       runAtsScan();
+    });
+
+    pdfFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!window.pdfjsLib) {
+        pdfExtractStatus.textContent = 'تعذر تحميل قارئ PDF؛ يمكنك لصق نص السيرة في المربع أدناه.';
+        return;
+      }
+      pdfExtractStatus.textContent = 'جاري استخراج النص من ملف PDF...';
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(it => it.str).join(' ');
+          fullText += pageText + '\n';
+        }
+        customCvText.value = fullText.trim();
+        if (fullText.trim()) {
+          pdfExtractStatus.textContent = `تم استخراج النص من ${pdf.numPages} صفحة بنجاح.`;
+        } else {
+          pdfExtractStatus.textContent = 'الملف يبدو كصورة ممسوحة ضوئياً بدون نص قابل للنسخ؛ يمكنك لصق نص السيرة يدوياً.';
+        }
+        runAtsScan();
+      } catch (err) {
+        pdfExtractStatus.textContent = 'تعذر قراءة ملف PDF؛ يمكنك لصق نص السيرة يدوياً في المربع أدناه.';
+      }
     });
 
     txtFileInput.addEventListener('change', (e) => {
