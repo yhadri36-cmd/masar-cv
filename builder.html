@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تصميم السيرة الذاتية | مسار CV</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .panel h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .field textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .cv-sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      line-height: 1.65;
+    }
+    .cv-header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .cv-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .cv-role {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .cv-contact {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .cv-sec {
+      margin-bottom: 14px;
+    }
+    .cv-sec-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .cv-list {
+      padding-right: 18px;
+      padding-left: 18px;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .save-status {
+      font-size: 0.84rem;
+      color: #166534;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+    @media print {
+      .navbar, .no-print {
+        display: none !important;
+      }
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+      .cv-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">مسار <span>CV</span></a>
+    <nav class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="builder.html" class="active">تصميم السيرة</a>
+      <a href="ats.html">فحص ATS</a>
+      <a href="directory.html">الجهات والإرسال</a>
+      <a href="assistant.html">المساعد الذكي</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="builder-layout">
+      <section class="panel no-print">
+        <h2>بيانات السيرة الذاتية</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="langSelect">لغة السيرة</label>
+            <select id="langSelect">
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fullName">الاسم الكامل</label>
+            <input type="text" id="fullName" placeholder="الاسم الكامل" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="targetRole">المسمى الوظيفي المستهدف</label>
+            <input type="text" id="targetRole" placeholder="مثال: معلم رياضيات / محاسب مالي" />
+          </div>
+          <div class="field">
+            <label for="city">المدينة / المنطقة</label>
+            <input type="text" id="city" placeholder="مثال: جازان / الرياض" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="email">البريد الإلكتروني</label>
+            <input type="email" id="email" placeholder="name@example.com" />
+          </div>
+          <div class="field">
+            <label for="phone">رقم الجوال</label>
+            <input type="text" id="phone" placeholder="05xxxxxxxx" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="objective">الهدف الوظيفي (Objective)</label>
+          <textarea id="objective" placeholder="اكتب هدفك الوظيفي بوضوح واختصار (2–3 جمل تبرز تخصصك وقيمتك للجهة المستهدفة)..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="education">التعليم (سطر لكل مؤهل)</label>
+          <textarea id="education" placeholder="بكالوريوس رياضيات — جامعة جازان (2020 - 2024)"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="experience">الخبرات والتطوع (سطر لكل خبرة أو مشاركة)</label>
+          <textarea id="experience" placeholder="مدرب / معلم — إعداد خطط وتقييم أداء المتدربين (2025 - 2026)"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="skills">المهارات (سطر أو فاصلة لكل مهارة)</label>
+          <textarea id="skills" placeholder="تحليل البيانات&#10;إعداد الاختبارات والتقويم&#10;Excel"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="courses">الدورات والشهادات (سطر لكل دورة)</label>
+          <textarea id="courses" placeholder="دورة تحليل البيانات — 2025"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="achievements">الإنجازات (سطر لكل إنجاز)</label>
+          <textarea id="achievements" placeholder="المركز الأول في الاختبار المعياري بقسم الرياضيات"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="languages">اللغات (سطر لكل لغة)</label>
+          <textarea id="languages" placeholder="العربية (اللغة الأم)&#10;الإنجليزية (متوسط)"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="saveBtn">حفظ السيرة</button>
+          <button type="button" class="btn" onclick="window.print()">طباعة / حفظ PDF</button>
+          <button type="button" class="btn" id="clearFormBtn">تفريغ الحقول</button>
+        </div>
+        <div class="save-status" id="saveStatus"></div>
+      </section>
+
+      <aside class="cv-sheet" id="cvPreview" dir="rtl">
+        <div class="cv-header">
+          <div class="cv-name" id="prevName">الاسم الكامل</div>
+          <div class="cv-role" id="prevRole">المسمى الوظيفي المستهدف</div>
+          <div class="cv-contact" id="prevContact"></div>
+        </div>
+
+        <div class="cv-sec" id="secObjective">
+          <div class="cv-sec-title" id="lblObjective">الهدف الوظيفي</div>
+          <p id="prevObjective" style="margin:0;font-size:0.9rem;"></p>
+        </div>
+
+        <div class="cv-sec" id="secEducation">
+          <div class="cv-sec-title" id="lblEducation">التعليم</div>
+          <ul class="cv-list" id="prevEducation"></ul>
+        </div>
+
+        <div class="cv-sec" id="secExperience">
+          <div class="cv-sec-title" id="lblExperience">الخبرات والتطوع</div>
+          <ul class="cv-list" id="prevExperience"></ul>
+        </div>
+
+        <div class="cv-sec" id="secSkills">
+          <div class="cv-sec-title" id="lblSkills">المهارات</div>
+          <ul class="cv-list" id="prevSkills"></ul>
+        </div>
+
+        <div class="cv-sec" id="secCourses">
+          <div class="cv-sec-title" id="lblCourses">الدورات</div>
+          <ul class="cv-list" id="prevCourses"></ul>
+        </div>
+
+        <div class="cv-sec" id="secAchievements">
+          <div class="cv-sec-title" id="lblAchievements">الإنجازات</div>
+          <ul class="cv-list" id="prevAchievements"></ul>
+        </div>
+
+        <div class="cv-sec" id="secLanguages">
+          <div class="cv-sec-title" id="lblLanguages">اللغات</div>
+          <ul class="cv-list" id="prevLanguages"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script>
+    const langSelect = document.getElementById('langSelect');
+    const fullNameEl = document.getElementById('fullName');
+    const targetRoleEl = document.getElementById('targetRole');
+    const cityEl = document.getElementById('city');
+    const emailEl = document.getElementById('email');
+    const phoneEl = document.getElementById('phone');
+    const objectiveEl = document.getElementById('objective');
+    const educationEl = document.getElementById('education');
+    const experienceEl = document.getElementById('experience');
+    const skillsEl = document.getElementById('skills');
+    const coursesEl = document.getElementById('courses');
+    const achievementsEl = document.getElementById('achievements');
+    const languagesEl = document.getElementById('languages');
+    const saveBtn = document.getElementById('saveBtn');
+    const clearFormBtn = document.getElementById('clearFormBtn');
+    const saveStatus = document.getElementById('saveStatus');
+    const cvPreview = document.getElementById('cvPreview');
+
+    function splitLines(val) {
+      return (val || '')
+        .split(/\r?\n|,|،|•/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function readFormData() {
+      return {
+        fullName: fullNameEl.value.trim(),
+        targetRole: targetRoleEl.value.trim(),
+        city: cityEl.value.trim(),
+        email: emailEl.value.trim(),
+        phone: phoneEl.value.trim(),
+        objective: objectiveEl.value.trim(),
+        education: splitLines(educationEl.value),
+        experience: splitLines(experienceEl.value),
+        skills: splitLines(skillsEl.value),
+        courses: splitLines(coursesEl.value),
+        achievements: splitLines(achievementsEl.value),
+        languages: splitLines(languagesEl.value)
+      };
+    }
+
+    function renderList(el, secEl, items) {
+      el.innerHTML = '';
+      if (!items || !items.length) {
+        secEl.style.display = 'none';
+        return;
+      }
+      secEl.style.display = 'block';
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.appendChild(li);
+      });
+    }
+
+    function updatePreview() {
+      const isEn = langSelect.value === 'en';
+      cvPreview.dir = isEn ? 'ltr' : 'rtl';
+      cvPreview.style.textAlign = isEn ? 'left' : 'right';
+
+      document.getElementById('lblObjective').textContent = isEn ? 'Objective' : 'الهدف الوظيفي';
+      document.getElementById('lblEducation').textContent = isEn ? 'Education' : 'التعليم';
+      document.getElementById('lblExperience').textContent = isEn ? 'Experience & Volunteering' : 'الخبرات والتطوع';
+      document.getElementById('lblSkills').textContent = isEn ? 'Skills' : 'المهارات';
+      document.getElementById('lblCourses').textContent = isEn ? 'Courses & Certifications' : 'الدورات';
+      document.getElementById('lblAchievements').textContent = isEn ? 'Achievements' : 'الإنجازات';
+      document.getElementById('lblLanguages').textContent = isEn ? 'Languages' : 'اللغات';
+
+      const data = readFormData();
+      document.getElementById('prevName').textContent = data.fullName || (isEn ? 'Full Name' : 'الاسم الكامل');
+      document.getElementById('prevRole').textContent = data.targetRole || (isEn ? 'Target Job Title' : 'المسمى الوظيفي المستهدف');
+      document.getElementById('prevContact').textContent = [data.city, data.email, data.phone].filter(Boolean).join(' • ');
+
+      const secObj = document.getElementById('secObjective');
+      if (data.objective) {
+        secObj.style.display = 'block';
+        document.getElementById('prevObjective').textContent = data.objective;
+      } else {
+        secObj.style.display = 'none';
+      }
+
+      renderList(document.getElementById('prevEducation'), document.getElementById('secEducation'), data.education);
+      renderList(document.getElementById('prevExperience'), document.getElementById('secExperience'), data.experience);
+      renderList(document.getElementById('prevSkills'), document.getElementById('secSkills'), data.skills);
+      renderList(document.getElementById('prevCourses'), document.getElementById('secCourses'), data.courses);
+      renderList(document.getElementById('prevAchievements'), document.getElementById('secAchievements'), data.achievements);
+      renderList(document.getElementById('prevLanguages'), document.getElementById('secLanguages'), data.languages);
+    }
+
+    function loadLang(lang) {
+      const store = MasarStore.get();
+      const d = store[lang] || {};
+      fullNameEl.value = d.fullName || '';
+      targetRoleEl.value = d.targetRole || '';
+      cityEl.value = d.city || '';
+      emailEl.value = d.email || '';
+      phoneEl.value = d.phone || '';
+      objectiveEl.value = d.objective || '';
+      educationEl.value = (d.education || []).join('\n');
+      experienceEl.value = (d.experience || []).join('\n');
+      skillsEl.value = (d.skills || []).join('\n');
+      coursesEl.value = (d.courses || []).join('\n');
+      achievementsEl.value = (d.achievements || []).join('\n');
+      languagesEl.value = (d.languages || []).join('\n');
+      updatePreview();
+    }
+
+    function saveData() {
+      const store = MasarStore.get();
+      const lang = langSelect.value;
+      store.lang = lang;
+      store[lang] = readFormData();
+      MasarStore.save(store);
+      saveStatus.textContent = 'تم حفظ بيانات السيرة والهدف الوظيفي بنجاح.';
+    }
+
+    langSelect.addEventListener('change', () => {
+      const store = MasarStore.get();
+      store.lang = langSelect.value;
+      MasarStore.save(store);
+      loadLang(langSelect.value);
+    });
+
+    [fullNameEl, targetRoleEl, cityEl, emailEl, phoneEl, objectiveEl, educationEl, experienceEl, skillsEl, coursesEl, achievementsEl, languagesEl]
+      .forEach(el => el.addEventListener('input', updatePreview));
+
+    saveBtn.addEventListener('click', saveData);
+
+    clearFormBtn.addEventListener('click', () => {
+      [fullNameEl, targetRoleEl, cityEl, emailEl, phoneEl, objectiveEl, educationEl, experienceEl, skillsEl, coursesEl, achievementsEl, languagesEl]
+        .forEach(el => { el.value = ''; });
+      updatePreview();
+      saveStatus.textContent = 'تم تفريغ الحقول (اضغط "حفظ السيرة" لاعتماد التفريغ في التخزين).';
+    });
+
+    const initialStore = MasarStore.get();
+    langSelect.value = initialStore.lang === 'en' ? 'en' : 'ar';
+    loadLang(langSelect.value);
+  </script>
+</body>
+</html>
